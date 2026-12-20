@@ -3244,6 +3244,27 @@ function AlignShapeshiftButtons()
 	local shapeshiftPosOption
 	local themeAlignerX, themeAlignerY
 
+	-- Blizzard's UIParent_ManageFramePositions() re-anchors every frame in this table to the
+	-- default action bar. It runs on each PET_BAR_UPDATE (a pet attacking, casting, toggling
+	-- autocast...) and on other bar/watch-bar changes, which dragged the stance bar under our
+	-- art where it looked invisible. Take the frame out of Blizzard's management.
+	if(UIPARENT_MANAGED_FRAME_POSITIONS)then
+		UIPARENT_MANAGED_FRAME_POSITIONS["ShapeshiftBarFrame"] = nil
+	end
+
+	-- Blizzard's ShapeshiftBar_Update() calls Show() on form changes; keep the bar hidden
+	-- when the user picked the "hidden" position.
+	if(not ShapeshiftBarFrame.WIIIUI_OnShowHooked)then
+		local origOnShow = ShapeshiftBarFrame:GetScript("OnShow")
+		ShapeshiftBarFrame:SetScript("OnShow", function()
+			if(origOnShow)then origOnShow() end
+			if(wc3UI_Options and wc3UI_Options.shapeshiftAuraPos == 5)then
+				this:Hide()
+			end
+		end)
+		ShapeshiftBarFrame.WIIIUI_OnShowHooked = true
+	end
+
 	ShapeshiftBarFrame:SetParent(UIParent)
 	ShapeshiftBarFrame:Show()
 	ShapeshiftBarFrame:SetFrameStrata("BACKGROUND")
@@ -3284,6 +3305,7 @@ function AlignShapeshiftButtons()
 	shapeshiftPosOption = wc3UI_Options.shapeshiftAuraPos
 	if(shapeshiftPosOption == 1) then
 		
+		ShapeshiftBarFrame:ClearAllPoints()
 		if(Minimap:IsVisible())then
 			ShapeshiftBarFrame:SetPoint("BOTTOMLEFT", Minimap, "TOPLEFT", wc3UI_Options.uiScale*-0.057692, wc3UI_Options.uiScale*0.080769)
 		else
@@ -3303,6 +3325,7 @@ function AlignShapeshiftButtons()
 		elseif(wc3UI_Options.theme == "nightelf")then
 			themeAlignerX = -wc3UI_Options.uiScale*0.0192307
 		end
+		ShapeshiftBarFrame:ClearAllPoints()
 		if(CustomPlayerModelPortrait:IsVisible())then
 			ShapeshiftBarFrame:SetPoint("BOTTOMLEFT", CustomPlayerModelPortrait, "TOPLEFT", -wc3UI_Options.uiScale*0.05 - themeAlignerX, wc3UI_Options.uiScale*0.16730769 - themeAlignerY)
 		else
@@ -3311,15 +3334,20 @@ function AlignShapeshiftButtons()
 
 	elseif(shapeshiftPosOption == 3) then
 		
-		local width = _G['ShapeshiftButton'..count]:GetRight() - _G['ShapeshiftButton1']:GetLeft()
+		local width = 0
+		if(count > 0)then
+			width = _G['ShapeshiftButton'..count]:GetRight() - _G['ShapeshiftButton1']:GetLeft()
+		end
 		ShapeshiftBarFrame:ClearAllPoints()
 		ShapeshiftBarFrame:SetPoint("BOTTOM", WIIIUI_xpHoverFrame, "TOP", -width/2, wc3UI_Options.uiScale*0.1461538)
 
 	elseif(shapeshiftPosOption == 4) then
 		
-		local shapeshift_size = _G['ShapeshiftButton'..count]:GetRight() - _G['ShapeshiftButton1']:GetLeft()
-
-		ShapeshiftBarFrame:SetWidth(shapeshift_size)
+		-- count is 0 for classes without stances/forms (hunters, warlocks...)
+		if(count > 0)then
+			local shapeshift_size = _G['ShapeshiftButton'..count]:GetRight() - _G['ShapeshiftButton1']:GetLeft()
+			ShapeshiftBarFrame:SetWidth(shapeshift_size)
+		end
 		ShapeshiftBarFrame:ClearAllPoints()
 		if(count == 1)then
 			ShapeshiftBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", -10, wc3UI_Options.uiScale*0.5407)
