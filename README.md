@@ -119,7 +119,7 @@ inventorySlots, Hide: Checked
 
 ![Icons_information](https://user-images.githubusercontent.com/97316608/148687081-e8bdebd4-f714-498a-8e26-6feb9a802d23.png)
 
-* A configuration menu, accessible in the lower right corner by hovering your mouse in the corner
+* A configuration menu, accessible in the lower right corner by hovering your mouse in the corner, with its options sorted into sections
 
 #### Cog wheel
 ![cog_pos](https://user-images.githubusercontent.com/97316608/148687659-82e5ddfa-b4a4-412d-a739-0f3123ebffe6.png)

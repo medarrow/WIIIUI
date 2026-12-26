@@ -181,103 +181,6 @@ function ChangeTheme()
 
 end
 
-function HideAllFramesEvent()
-	WIIIUI_menu:SetScript("OnHide", function()
-	
-		GeneralTab_Clicked()
-		WIIIUI_generalTab:Hide()
-		WIIIUI_customizeTab:Hide()
-		WIIIUI_customizedMainFrame:Hide()
-	end)
-end
-
--- Aligns our menu tabs
-function AlignTabs()
-	WIIIUI_generalTab:SetPoint("TOPLEFT", WIIIUI_menu, "TOPLEFT", 0, 28)
-	WIIIUI_generalTab:SetFrameLevel(500)
-
-	WIIIUI_customizeTab:SetPoint("TOPLEFT", WIIIUI_menu, "TOPLEFT", 90, 28)
-	WIIIUI_customizeTab:SetFrameLevel(0)
-end
-
--- Create Customized parent frame
-function InitiateParentFrame()
-	WIIIUI_customizedMainFrame:Hide()
-	WIIIUI_customizedMainFrame:SetPoint("TOPLEFT", WIIIUI_menu, "TOPLEFT", 10, -10)
-end
-
-function GeneralTab_Clicked()
-
-	WIIIUI_menu:SetWidth(650)
-	WIIIUI_menu:SetHeight(600)
-	WIIIUI_menuButtonApply:ClearAllPoints()
-	WIIIUI_menuButtonApply:SetPoint("BOTTOMRIGHT", WIIIUI_menu, "BOTTOMRIGHT", -20, 21)
-
-	WIIIUI_generalTab:SetFrameLevel(500)
-	WIIIUI_customizeTab:SetFrameLevel(0)
-	WIIIUI_customizedMainFrame:Hide()
-
-	-- Show frames from General tab
-	local children = { WIIIUI_menu:GetChildren() }
-	for i, child in ipairs(children) do
-		child:Show()
-	end
-
-	local children = { WIIIUI_menu:GetRegions() }
-	for i, child in ipairs(children) do
-		
-		if(not child:GetName())then
-			break
-		end
-		child:Show()
-	end
-
-	if(wc3UI_Options.EnableCustomize)then
-		HideThemeButtons()
-		WIIIUI_menuEnableCustomizeDisabledText:Show()
-	else
-		WIIIUI_menuEnableCustomizeDisabledText:Hide()
-	end
-end
-
-function CustomizeTab_Clicked()
-
-	if(not wc3UI_Options.EnableCustomize)then
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE CHECK THE \"Enable customize settings\" OPTION TO ACCESS THIS TAB.")
-		GeneralTab_Clicked()
-		return
-	end
-
-	WIIIUI_menu:SetWidth(680)
-	WIIIUI_menu:SetHeight(690)
-	WIIIUI_menuButtonApply:ClearAllPoints()
-	WIIIUI_menuButtonApply:SetPoint("TOPRIGHT", WIIIUI_menu, "TOPRIGHT", -20, -10)
-
-	WIIIUI_generalTab:SetFrameLevel(0)
-	WIIIUI_customizeTab:SetFrameLevel(500)
-
-	WIIIUI_customizedMainFrame:Show()
-	-- Hide frames from General tab
-	local children = { WIIIUI_menu:GetChildren() }
-	for i, child in ipairs(children) do
-		if string.find(child:GetName(), "CloseButton") or string.find(child:GetName(), "ButtonApply") then
-			child:Show()
-		else
-			child:Hide()
-		end
-	end
-
-	local children = { WIIIUI_menu:GetRegions() }
-	for i, child in ipairs(children) do
-		
-		if(not child:GetName())then
-			break
-		end
-		child:Hide()
-	end
-	CreateCustomizedFrames()
-end
-
 function CustomizationInfo()
 
 	local headingColor = "|cffFFFF00" -- yellow
@@ -343,7 +246,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 28 + moveX, -30 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox:SetText(wc3UI_Options.edit_theme_settings[wc3UI_Options.theme][name]['ParentOf'])
 
@@ -377,7 +280,7 @@ function CreateCustomizedFrames()
 				currentEditBox:SetPoint("TOPLEFT", 298 + moveX, -30 + (-heightRow) )
 				currentEditBox:SetScript("OnEscapePressed", function()
 					this:ClearFocus()
-					WIIIUI_menu:Hide()
+					WIIIUI_customizedMainFrame:Hide()
 				end)
 				currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 				currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -432,7 +335,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 28 + moveX, -70 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -458,7 +361,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 150 + moveX, -70 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -487,7 +390,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 220 + moveX, -70 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -516,7 +419,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 298 + moveX, -70 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -542,7 +445,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 28 + moveX, -110 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -571,7 +474,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 106 + moveX, -110 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -600,7 +503,7 @@ function CreateCustomizedFrames()
 			currentEditBox:SetPoint("TOPLEFT", 184 + moveX, -110 + (-heightRow) )
 			currentEditBox:SetScript("OnEscapePressed", function()
 				this:ClearFocus()
-				WIIIUI_menu:Hide()
+				WIIIUI_customizedMainFrame:Hide()
 			end)
 			currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 			currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -663,7 +566,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 300 + moveX, -110 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -689,7 +592,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 460 + moveX, -110 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -715,7 +618,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 28 + moveX, -150 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -750,7 +653,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 28 + moveX, -150 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -779,7 +682,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 28 + moveX, -190 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -805,7 +708,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 136 + moveX, -190 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -834,7 +737,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 265 + moveX, -190 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -863,7 +766,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 395 + moveX, -190 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -892,7 +795,7 @@ function CreateCustomizedFrames()
 					currentEditBox:SetPoint("TOPLEFT", 525 + moveX, -190 + (-heightRow) )
 					currentEditBox:SetScript("OnEscapePressed", function()
 						this:ClearFocus()
-						WIIIUI_menu:Hide()
+						WIIIUI_customizedMainFrame:Hide()
 					end)
 					currentEditBox.text:SetFont("Fonts\\FRIZQT__.TTF", 12, "")
 					currentEditBox.text:SetPoint("TOPLEFT", -3 + moveX, 4)
@@ -1085,7 +988,7 @@ function CreateCustomizedFrames()
 			wc3UI_Options['base_settings'][tostring(wc3UI_Options.theme)] = newTable
 			wc3UI_Options.edit_theme_settings[tostring(wc3UI_Options.theme)] = newTable
 
-			WIIIUI_menu:Hide()
+			WIIIUI_customizedMainFrame:Hide()
 			WIIIUI_ForceReload:Show()
 			WIIIUI_ForceReloadButton:SetText("MUST RELOAD TO SET UP THE CUSTOMIZATION FOR CURRENT THEME (ONLY HAPPENS ONCE PER THEME)")
 			WIIIUI_ForceReloadButton:SetWidth(700)
@@ -1927,15 +1830,6 @@ function AlignBuffFrame()
 	end
 end
 
-function ReAlignBuffFrame()
-
-	if(wc3UI_Options.buffTopRight)then
-		AlignBuffFrame()
-	else
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO APPLY BUFF POSITION CHANGE")
-	end
-end
-
 function AlignPortrait()
 
 	portraitFrame:SetWidth(wc3UI_Options.uiScale)
@@ -1977,25 +1871,70 @@ function UIHideFix()
 	end)
 end
 
+-- With the default player frame on, Blizzard's own bars stay in it and WIIIUI fills its
+-- portrait with these instead.
+local function CreateOwnBar(name)
+
+	local bar = CreateFrame("StatusBar", name, UIParent)
+	bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+	bar:SetStatusBarColor(0, 1, 0, 1)
+	bar:EnableMouse(true)
+	bar:SetScript("OnMouseUp", function()
+		if(arg1 == "RightButton" and not SpellIsTargeting())then
+			ToggleDropDownMenu(1, nil, PlayerFrameDropDown, "PortraitCustom", 0, 27)
+		else
+			PlayerFrame_OnClick(arg1)
+		end
+	end)
+	return bar
+end
+
+-- Decided on the first call, at login: the option only applies after a reload
+local healthBarInUse, manaBarInUse, ownHealthBar, ownManaBar
+local function GetPlayerBars()
+
+	if(not healthBarInUse)then
+		if(wc3UI_Options.defaultPlayerFrame)then
+			ownHealthBar = CreateOwnBar("WIIIUI_PlayerHealthBar")
+			ownManaBar = CreateOwnBar("WIIIUI_PlayerManaBar")
+		end
+		healthBarInUse = ownHealthBar or PlayerFrameHealthBar
+		manaBarInUse = ownManaBar or PlayerFrameManaBar
+	end
+	return healthBarInUse, manaBarInUse
+end
+
+local function UpdateOwnBars()
+
+	if(ownHealthBar)then
+		ownHealthBar:SetMinMaxValues(0, UnitHealthMax("player"))
+		ownHealthBar:SetValue(UnitHealth("player"))
+		ownManaBar:SetMinMaxValues(0, UnitManaMax("player"))
+		ownManaBar:SetValue(UnitMana("player"))
+		ResetPowerBarColor()
+	end
+end
+
 function AlignHealthMana()
 
 	local healthPercent, powerPercent
+	local healthBar, manaBar = GetPlayerBars()
 
-	PlayerFrameHealthBar:SetParent(UIParent)
-	PlayerFrameManaBar:SetParent(UIParent)
+	healthBar:SetParent(UIParent)
+	manaBar:SetParent(UIParent)
 
-	PlayerFrameHealthBar:ClearAllPoints()
-	PlayerFrameHealthBar:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.147, wc3UI_Options.uiScale*0.07)
-	PlayerFrameHealthBar:SetFrameStrata("LOW")
-	PlayerFrameHealthBar:SetFrameLevel(2)
-	PlayerFrameHealthBar:SetWidth(wc3UI_Options.uiScale*0.27)
-	PlayerFrameHealthBar:SetHeight(wc3UI_Options.uiScale*0.03)
+	healthBar:ClearAllPoints()
+	healthBar:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.147, wc3UI_Options.uiScale*0.07)
+	healthBar:SetFrameStrata("LOW")
+	healthBar:SetFrameLevel(2)
+	healthBar:SetWidth(wc3UI_Options.uiScale*0.27)
+	healthBar:SetHeight(wc3UI_Options.uiScale*0.03)
 	
 	barTextFrame:SetFrameLevel(5)
 	barTextFrame:SetFrameStrata("LOW")
 
 	WIIIUI_HealthText:ClearAllPoints()
-	WIIIUI_HealthText:SetPoint("CENTER", PlayerFrameHealthBar, 0, 0)
+	WIIIUI_HealthText:SetPoint("CENTER", healthBar, 0, 0)
 	WIIIUI_HealthText:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 10, "")
 	if(wc3UI_Options.HealthPercent)then
 		healthPercent = (UnitHealth("player")/UnitHealthMax("player"));
@@ -2006,15 +1945,15 @@ function AlignHealthMana()
 		WIIIUI_HealthText:SetText(UnitHealth("player").." / ".. UnitHealthMax("player"));
 	end
 		
-	PlayerFrameManaBar:ClearAllPoints()
-	PlayerFrameManaBar:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.147, wc3UI_Options.uiScale*0.02)
-	PlayerFrameManaBar:SetFrameStrata("LOW")
-	PlayerFrameManaBar:SetFrameLevel(4)
-	PlayerFrameManaBar:SetWidth(wc3UI_Options.uiScale*0.27)
-	PlayerFrameManaBar:SetHeight(wc3UI_Options.uiScale*0.03)
+	manaBar:ClearAllPoints()
+	manaBar:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.147, wc3UI_Options.uiScale*0.02)
+	manaBar:SetFrameStrata("LOW")
+	manaBar:SetFrameLevel(4)
+	manaBar:SetWidth(wc3UI_Options.uiScale*0.27)
+	manaBar:SetHeight(wc3UI_Options.uiScale*0.03)
 
 	WIIIUI_PowerText:ClearAllPoints()
-	WIIIUI_PowerText:SetPoint("CENTER", PlayerFrameManaBar, 0, 0)
+	WIIIUI_PowerText:SetPoint("CENTER", manaBar, 0, 0)
 	WIIIUI_PowerText:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 9, "")
 	if(wc3UI_Options.PowerPercent)then
 		powerPercent = (UnitMana("player")/UnitManaMax("player"));
@@ -2028,6 +1967,7 @@ function AlignHealthMana()
 	leftFrame:SetScript("OnEvent", function()
 
 		if(arg1 == "player")then
+			UpdateOwnBars()
 			if(wc3UI_Options.HealthPercent)then
 				healthPercent = (UnitHealth("player")/UnitHealthMax("player"));
 				healthPercent = healthPercent * 100
@@ -2052,16 +1992,33 @@ function AlignHealthMana()
 	leftFrame:RegisterEvent("UNIT_RAGE");
 	leftFrame:RegisterEvent("UNIT_ENERGY");
 	leftFrame:RegisterEvent("UNIT_MANA");
+	leftFrame:RegisterEvent("UNIT_MAXMANA");
+	leftFrame:RegisterEvent("UNIT_DISPLAYPOWER");
 
-	PlayerFrameManaBar:Hide()
-	PlayerFrameManaBar:Show()
+	UpdateOwnBars()
+	manaBar:Hide()
+	manaBar:Show()
 
 end
 
-function CombatTextPortrait()
+-- WIIIUI's old changes to the frame are saved by the client with its position, so put it
+-- back to Blizzard's place once. After that it stays where the player drags it.
+local function RestoreDefaultPlayerFrame()
 
+	if(not ownHealthBar)then
+		return
+	end
+
+	PlayerFrame:SetWidth(232)
+	PlayerFrame:SetHeight(100)
+	if(wc3UI_Options.resetPlayerFrame or not PlayerFrame:GetPoint(1))then
+		PlayerFrame:ClearAllPoints()
+		PlayerFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -19, -4)
+	end
 	PlayerFrame:Show()
-	PlayerFrame:ClearAllPoints()
+end
+
+function CombatTextPortrait()
 
 	-- Create dummy frame to align combat chat text properly
 	if(not _G['dummyFrameCombatText'] )then
@@ -2071,6 +2028,14 @@ function CombatTextPortrait()
 	dummyFrameCombatText:SetHeight(wc3UI_Options.uiScale*0.27)
 	dummyFrameCombatText:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMLEFT", wc3UI_Options.uiScale*0.86, wc3UI_Options.uiScale*0.10)
 	PortraitBackground:SetPoint("CENTER", dummyFrameCombatText, "CENTER", 0, 0)
+
+	if(ownHealthBar)then
+		RestoreDefaultPlayerFrame()
+		return
+	end
+
+	PlayerFrame:Show()
+	PlayerFrame:ClearAllPoints()
 
 	PlayerHitIndicator:SetPoint("CENTER", dummyFrameCombatText, "CENTER", 0, wc3UI_Options.uiScale*0.022222222)
 
@@ -2695,6 +2660,9 @@ function AlignCastBar()
 	end
 
 	PlaceCastBar()
+
+	-- Above the action buttons, so it can be seen even where they overlap
+	CastingBarFrame:SetFrameStrata("HIGH")
 
 	-- In case another addon moved it since the last cast
 	if(not CastingBarFrame.WIIIUI_OnShowHooked)then
@@ -3387,7 +3355,12 @@ function AlignShapeshiftButtons()
 end
 
 function AlignPlayerIcons()
-	
+
+	-- The default player frame keeps its own icons
+	if(ownHealthBar)then
+		return
+	end
+
 	PlayerStatusGlow:SetParent(UIParent)
 	PlayerStatusGlow:ClearAllPoints()
 
@@ -3883,7 +3856,7 @@ function AlignUI()
 
 			AlignShapeshiftButtons()
 			SwitchMainActionBarEvent()
-			ChangeCastbarAlignment()	-- Align position of the cast bar, we have to nest the AlignCastBar() for some reason, otherwise the change does not get applied
+			AlignCastBar()
 			AlignActionBars()
 			CombatTextPortrait()
 
@@ -3905,13 +3878,14 @@ end
 function ResetPowerBarColor()
 
 	local powerType = UnitPowerType("player");
+	local _, manaBar = GetPlayerBars()
 
 	if(powerType == 0)then		-- Mana
-		PlayerFrameManaBar:SetStatusBarColor(0, 0, 1, 1)	
+		manaBar:SetStatusBarColor(0, 0, 1, 1)	
 	elseif(powerType == 1)then	-- Rage
-		PlayerFrameManaBar:SetStatusBarColor(1, 0, 0, 1)
+		manaBar:SetStatusBarColor(1, 0, 0, 1)
 	elseif(powerType == 3)then	-- Energy
-		PlayerFrameManaBar:SetStatusBarColor(1, 1, 0, 1)
+		manaBar:SetStatusBarColor(1, 1, 0, 1)
 	end
 end
 
@@ -4039,7 +4013,8 @@ function HPBarDamageGradiant()
 				g = 1
 				b = 0
 			end
-			PlayerFrameHealthBar:SetStatusBarColor(r, g, b, 1)
+			local healthBar = GetPlayerBars()
+			healthBar:SetStatusBarColor(r, g, b, 1)
 		end
 
 	end)
@@ -4573,17 +4548,14 @@ function InitiateSavedVariables()
 		wc3UI_Options.StopAnimation = false
 		wc3UI_Options.theme = "orc"
 	end
-	WIIIUI_menuEditboxUIScale:SetText(wc3UI_Options.uiScale)
-	WIIIUI_menuEditboxExtendBottomRight:SetText(wc3UI_Options.moveChatAreaUp)
-	WIIIUI_menuEditboxPortraitScale:SetText(wc3UI_Options.portraitScale)
-	WIIIUI_menuEditboxPortraitHorizontal:SetText(wc3UI_Options.PortraitAlignmentX)
-	WIIIUI_menuEditboxPortraitVertical:SetText(wc3UI_Options.PortraitAlignmentY)
-	
 	xpProgBarMax = wc3UI_Options.uiScale*0.6814
 
-	-- Repairs settings saved while the box was empty (see ChangeCastbarAlignment)
-	if wc3UI_Options.castbarAlignmentOption == nil then
-		wc3UI_Options.castbarAlignmentOption = 190
+	-- Older versions saved nothing when one of the menu's boxes was emptied
+	local usual = { castbarAlignmentOption = 190, hpWarning = 25, PortraitAlignmentX = 100, PortraitAlignmentY = 100 }
+	for key, value in pairs(usual) do
+		if wc3UI_Options[key] == nil then
+			wc3UI_Options[key] = value
+		end
 	end
 
 	if wc3UI_Options.ultraWide == nil then
@@ -4927,25 +4899,7 @@ function Wc3UI_OnLoad()
 			AlignArmorFrame()		-- Middle UI, Armor icon
 			CheckIfInForm() 		-- Applies form icons on load
 			
-			CheckHideBags()			-- Check what saved option we got on 'HideBags'
-			CheckHideMicro()		-- Check what saved option we got on 'HideMicro'
-			CheckHideGride()		-- Check what saved option we got on 'HideGride'
-			CheckChatTop()			-- Check what saved option we got on 'CheckChat'
-			CheckCastbarOption()	-- Check what saved option we got on 'CastbarAlignment'
 			AlignCastBar()
-			CheckHPThreshold()
-			CheckBuffPos()
-			CheckChatArrows()
-			CheckPortraitAnimationStop()
-			CheckHPPercent()
-			CheckPowerPercent()
-			CheckMultiBarAxis()
-			CheckEnableCustomize()
-			CheckVPlus()
-			CheckUltrawide()
-			CheckRightBlackChatPart()
-			CheckCenterSlim()
-			CheckCenterSlimNoInv()
 
 			InventorySlots()		-- Position our 2x3 inventory slots and edits the frames
 			ModifyPlayerPortrait()	-- Changes size and so we get the face camera
@@ -4986,15 +4940,13 @@ function Wc3UI_OnLoad()
 							AlignMicroButtons()
 							AlignShapeshiftButtons()	
 							AlignPlayerIcons()			-- Align the rested, combaet etc icons.
+							RestoreDefaultPlayerFrame()	-- Again, now that the client has loaded saved frame positions
+							wc3UI_Options.resetPlayerFrame = nil
 							AlignWeaponFrame(1)
 							AlignWeaponFrame(2)
 							AlignWeaponFrame(3)
 
-							ChangeCastbarAlignment()	-- Align position of the cast bar, we have to nest the AlignCastBar() for some reason, otherwise the change does not get applied
-							InitiateParentFrame()
-
-							AlignTabs()
-							HideAllFramesEvent()
+							AlignCastBar()
 							MainMenuBarPerformanceBar:Hide()
 							ApplyCustomThemeOptions() -- We must use this last to apply customized positioning, size, transparency etc.
 							CustomizationInfo()
@@ -5006,7 +4958,7 @@ function Wc3UI_OnLoad()
 							WIIIUI_HealthText:SetWidth(WIIIUI_xpHoverFrame:GetWidth()) -- dirty fix
 							WIIIUI_PowerText:SetWidth(WIIIUI_xpHoverFrame:GetWidth()) -- dirty fix
 
-							ChangeRightBlackChatPart()
+							WIIIUI_rightpartBackground:SetWidth(wc3UI_Options.rightPartWidth)
 							if(wc3UI_Options.ultraWide or wc3UI_Options.centerSlim or wc3UI_Options.centerSlimNoInv)then
 								AlignUltraWide()
 							end
@@ -5054,185 +5006,6 @@ function Wc3UI_OnLoad()
 	end)
 	dummyPetFrame:RegisterEvent("UNIT_PET")
 	dummyPetFrame:RegisterEvent("WORLD_MAP_UPDATE")
-end
-
-function UpdateUI(extendNumber)
-
-	
-	if(WIIIUI_customizedMainFrame:IsVisible())then
-		UpdateCustomThemeSettings()
-		ApplyCustomThemeOptions()
-	else
-		CheckResizeInput()
-		CheckPortraitScaleChange()
-		CheckExtendInput(extendNumber)
-	end
-end
-
-function CheckResizeInput()
-
-	local number
-
-	editbox = _G['WIIIUI_menuEditboxUIScale']
-	number = tonumber(editbox:GetText())
-
-	if(number == nil)then
-		return
-	end
-
-	if(number < 240)then
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - Size not supported below 240")
-	elseif(number > 270) then
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - Size not supported above 270")
-	end
-
-	wc3UI_Options.uiScale = number
-
-	editbox = _G['WIIIUI_menuEditboxPortraitHorizontal']
-	number = tonumber(editbox:GetText())
-	wc3UI_Options.PortraitAlignmentX = number
-	
-	editbox = _G['WIIIUI_menuEditboxPortraitVertical']
-	number = tonumber(editbox:GetText())
-	wc3UI_Options.PortraitAlignmentY = number
-
-	AlignUI()
-
-end
-
-function CheckExtendInput(number)
-	
-	local number
-
-	editbox = _G['WIIIUI_menuEditboxExtendBottomRight']
-	number = tonumber(editbox:GetText())
-
-	if(number == nil)then
-		return
-	end
-	if(number < 0)then
-		editbox:SetText(0)
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - ERROR: can not go below 0")
-		return
-	elseif(number > 150) then
-		editbox:SetText(150)
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - ERROR: can not go above 150")
-		return
-	end
-	
-	wc3UI_Options.moveChatAreaUp = number
-	AlignUI()
-end
-
-function CheckHideGride()
-	if(wc3UI_Options.hideGride)then
-		WIIIUI_menuCheckButton:SetChecked(true)
-	else
-		WIIIUI_menuCheckButton:SetChecked(false)
-	end
-end
-
-function CheckPortraitScaleChange()
-
-	local number
-
-	editbox = _G['WIIIUI_menuEditboxPortraitScale']
-	number = tonumber(editbox:GetText())
-
-	if(number == nil)then
-		return
-	end
-
-	if(number < 0)then
-		editbox:SetText(0)
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - ERROR: can not go below 0")
-		return
-	elseif(number > 35) then
-		editbox:SetText(35)
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - ERROR: can not go above 35")
-		return
-	end
-
-	wc3UI_Options.portraitScale = number
-	AlignUI()
-end
-
-function ChangeHideGride()
-	if(WIIIUI_menuCheckButton:GetChecked())then
-		wc3UI_Options.hideGride = false
-		AlignActionBarUIGrid()
-	else
-		wc3UI_Options.hideGride = true
-		AlignActionBarUIGrid()
-	end
-end
-
-function CheckHideMicro()
-	if(wc3UI_Options.hideMicroButtons)then
-		WIIIUI_menuCheckButtonMicro:SetChecked(true)
-	else
-		WIIIUI_menuCheckButtonMicro:SetChecked(false)
-	end
-end
-
-function ChangeHideMicro()
-	if(WIIIUI_menuCheckButtonMicro:GetChecked())then
-		wc3UI_Options.hideMicroButtons = false
-	else
-		wc3UI_Options.hideMicroButtons = true
-	end
-	AlignMicroButtons()
-end
-
-function ChangeUltrawide()
-	if(WIIIUI_Config_UltraWide:GetChecked())then
-		wc3UI_Options.ultraWide = false
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO APPLY CHANGE")
-	else
-		wc3UI_Options.ultraWide = true
-	end
-end
-
-function CheckUltrawide()
-	if(wc3UI_Options.ultraWide)then
-		WIIIUI_Config_UltraWide:SetChecked(true)
-	else
-		WIIIUI_Config_UltraWide:SetChecked(false)
-	end
-end
-
-function ChangeCenterSlim()
-	if(WIIIUI_Config_CenterSlim:GetChecked())then
-		wc3UI_Options.centerSlim = false
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO APPLY CHANGE")
-	else
-		wc3UI_Options.centerSlim = true
-	end
-end
-
-function CheckCenterSlim()
-	if(wc3UI_Options.centerSlim)then
-		WIIIUI_Config_CenterSlim:SetChecked(true)
-	else
-		WIIIUI_Config_CenterSlim:SetChecked(false)
-	end
-end
-
-function ChangeCenterSlimNoInv()
-	if(WIIIUI_Config_CenterSlimNoInv:GetChecked())then
-		wc3UI_Options.centerSlimNoInv = false
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO APPLY CHANGE")
-	else
-		wc3UI_Options.centerSlimNoInv = true
-	end
-end
-
-function CheckCenterSlimNoInv()
-	if(wc3UI_Options.centerSlimNoInv)then
-		WIIIUI_Config_CenterSlimNoInv:SetChecked(true)
-	else
-		WIIIUI_Config_CenterSlimNoInv:SetChecked(false)
-	end
 end
 
 function UpdateRestedXPColor(color)
@@ -5326,365 +5099,4 @@ function ChangeWeaponIcon(type, iconNumber)
 		wc3UI_Options.weaponIconSelected3 = weaponIconNumber
 	end
 	AlignWeaponFrame(iconNumber)
-end
-
-function ChangeHideBags()
-	if(WIIIUI_menuCheckButtonBags:GetChecked())then
-		wc3UI_Options.hideBagsAboveChatFrame = false
-	else
-		wc3UI_Options.hideBagsAboveChatFrame = true
-	end
-	AlignBags()
-end
-
-function CheckHideBags()	
-	if(wc3UI_Options.hideBagsAboveChatFrame)then
-		WIIIUI_menuCheckButtonBags:SetChecked(true)
-	else
-		WIIIUI_menuCheckButtonBags:SetChecked(false)
-	end
-end
-
-function ChangeChatTop()
-	if(WIIIUI_menuChatAtTop:GetChecked())then
-		wc3UI_Options.chatInputAbove = false
-	else
-		wc3UI_Options.chatInputAbove = true
-	end
-	AlignChatFrames()
-end
-
-function CheckChatTop()	
-	if(wc3UI_Options.chatInputAbove)then
-		WIIIUI_menuChatAtTop:SetChecked(true)
-	else
-		WIIIUI_menuChatAtTop:SetChecked(false)
-	end
-end
-
-function ChangeShapeshiftButtonsPos()
-
-	if(wc3UI_Options.shapeshiftAuraPos ~= 5)then
-		wc3UI_Options.shapeshiftAuraPos = wc3UI_Options.shapeshiftAuraPos + 1
-	else
-		wc3UI_Options.shapeshiftAuraPos = 1
-	end
-	AlignShapeshiftButtons()
-end
-
-function ChangeCastbarAlignment()
-
-	local number
-
-	editbox = _G['WIIIUI_menuEditboxCastbarAlignment']
-	number = tonumber(editbox:GetText())
-
-	-- An empty box gives nil. Saving that broke the cast bar on every login after it.
-	if(number)then
-		wc3UI_Options.castbarAlignmentOption = number
-	else
-		CheckCastbarOption()
-	end
-	AlignCastBar()
-end
-
-function CheckCastbarOption()
-
-	local editbox = _G['WIIIUI_menuEditboxCastbarAlignment']
-	editbox:SetText(wc3UI_Options.castbarAlignmentOption)
-end
-
-function ChangeHPThreshold()
-	local editbox = _G['WIIIUI_menuEditboxHPThreshold']
-	local number = tonumber(editbox:GetText())
-	wc3UI_Options.hpWarning= number
-	LowHPWarning()
-end
-
-function CheckHPThreshold()
-	local editbox = _G['WIIIUI_menuEditboxHPThreshold']
-	editbox:SetText(wc3UI_Options.hpWarning)
-end
-
-function ChangeBuffPos()
-
-	if(WIIIUI_menuCheckButtonBuff:GetChecked())then
-		wc3UI_Options.buffTopRight = false
-	else
-		wc3UI_Options.buffTopRight = true
-	end
-	ReAlignBuffFrame()
-
-end
-
-function CheckBuffPos()	
-
-	if(wc3UI_Options.buffTopRight)then
-		WIIIUI_menuCheckButtonBuff:SetChecked(true)
-	else
-		WIIIUI_menuCheckButtonBuff:SetChecked(false)
-	end
-end
-
-function ChangeHideChatArrows()
-
-	if(wc3UI_Options.HideChatArrows == nil)then
-		wc3UI_Options.HideChatArrows = true
-	elseif(wc3UI_Options.HideChatArrows)then
-		wc3UI_Options.HideChatArrows = false
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO DISPLAY CHAT ICONS")
-	else
-		wc3UI_Options.HideChatArrows = true
-	end
-	VisibilityChatArrows()
-end
-
-function CheckChatArrows()	
-
-	if(wc3UI_Options.HideChatArrows)then
-		WIIIUI_menuCheckChatArrows:SetChecked(true)
-	else
-		WIIIUI_menuCheckChatArrows:SetChecked(false)
-	end
-end
-
-function ChangeZoneTextButtonsPos()
-
-	if(wc3UI_Options.ZoneTextPos == nil)then
-		wc3UI_Options.ZoneTextPos = 1
-	else
-		wc3UI_Options.ZoneTextPos = wc3UI_Options.ZoneTextPos + 1
-
-		if(wc3UI_Options.ZoneTextPos > 3)then
-			wc3UI_Options.ZoneTextPos = 1
-		end
-
-	end
-	AlignZoneText()
-end
-
-function ChangePortraitAnimationStop()
-
-	if(wc3UI_Options.StopAnimation == nil)then
-		wc3UI_Options.StopAnimation = false
-	else
-		
-		if(wc3UI_Options.StopAnimation)then
-			wc3UI_Options.StopAnimation = false
-		else
-			wc3UI_Options.StopAnimation = true
-		end
-
-	end
-	ModifyPlayerPortrait()
-end
-
-function CheckPortraitAnimationStop()	
-
-	if(wc3UI_Options.StopAnimation)then
-		WIIIUI_menuCheckButtonPortraitStop:SetChecked(true)
-	else
-		WIIIUI_menuCheckButtonPortraitStop:SetChecked(false)
-	end
-end
-
-function ChangeHPPercent()
-
-	if(wc3UI_Options.HealthPercent == nil)then
-		wc3UI_Options.HealthPercent = false
-	else
-		
-		if(wc3UI_Options.HealthPercent)then
-			wc3UI_Options.HealthPercent = false
-		else
-			wc3UI_Options.HealthPercent = true
-		end
-
-	end
-	AlignHealthMana()
-end
-
-function CheckHPPercent()
-
-	if(wc3UI_Options.HealthPercent)then
-		WIIIUI_menuCheckHPPercent:SetChecked(true)
-	else
-		WIIIUI_menuCheckHPPercent:SetChecked(false)
-	end
-end
-
-function ChangePowerPercent()
-
-	if(wc3UI_Options.PowerPercent == nil)then
-		wc3UI_Options.PowerPercent = false
-	else
-		
-		if(wc3UI_Options.PowerPercent)then
-			wc3UI_Options.PowerPercent = false
-		else
-			wc3UI_Options.PowerPercent = true
-		end
-
-	end
-	AlignHealthMana()
-end
-
-function CheckPowerPercent()
-
-	if(wc3UI_Options.PowerPercent)then
-		WIIIUI_menuCheckPowerPercent:SetChecked(true)
-	else
-		WIIIUI_menuCheckPowerPercent:SetChecked(false)
-	end
-end
-
-function HideThemeButtons()
-
-	local themeButtons = {
-		"WIIIUI_menuButtonThemeHuman",
-		"WIIIUI_menuButtonThemeOrc",
-		"WIIIUI_menuButtonThemeUndead",
-		"WIIIUI_menuButtonThemeNightElf",
-		"WIIIUI_menuButtonThemeCustom1",
-		"WIIIUI_menuButtonThemeCustom2",
-		"WIIIUI_menuButtonThemeCustom3",
-		"WIIIUI_menuButtonThemeCustom4",
-		"WIIIUI_menuButtonThemeCustom5",
-		"WIIIUI_menuButtonThemeCustom6",
-		"WIIIUI_menuButtonThemeCustom7",
-		"WIIIUI_menuButtonThemeCustom8"
-	}
-
-	for k,v in pairs(themeButtons) do
-		_G[v]:Hide()
-	end
-
-end
-
-function ChangeEnableCustomize()
-
-	if(wc3UI_Options.EnableCustomize)then
-		wc3UI_Options.EnableCustomize = false
-		WIIIUI_menuEnableCustomizeDisabledText:SetText("You have to reload UI to enable change of theme.")
-		ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO COMPLETE THE CHANGES")
-	else
-		wc3UI_Options.EnableCustomize = true
-		WIIIUI_menuEnableCustomizeDisabledText:Show()
-		HideThemeButtons()
-		CreateCustomizedFrames()
-		ApplyCustomThemeOptions()
-	end
-end
-
-function CheckEnableCustomize()
-
-	if(wc3UI_Options.EnableCustomize == nil)then
-		wc3UI_Options.EnableCustomize = false
-	end
-
-	if(wc3UI_Options.EnableCustomize)then
-		WIIIUI_menuCheckButtonEnableCustomize:SetChecked(true)
-		WIIIUI_menuEnableCustomizeDisabledText:Show()
-		HideThemeButtons()
-	else
-		WIIIUI_menuCheckButtonEnableCustomize:SetChecked(false)
-		WIIIUI_menuEnableCustomizeDisabledText:Hide()
-	end
-end
-
-function ChangeMultiBarAxis(multibar)
-
-	if(wc3UI_Options.MultiBarLeftHorizontal == nil)then
-		wc3UI_Options.MultiBarLeftHorizontal = false
-	end
-
-	if(wc3UI_Options.MultiBarRightHorizontal == nil)then
-		wc3UI_Options.MultiBarRightHorizontal = false
-	end
-
-	if(multibar == "left")then
-
-		if(wc3UI_Options.MultiBarLeftHorizontal)then
-			wc3UI_Options.MultiBarLeftHorizontal = false
-			ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO APPLY CHANGE")
-		else
-			wc3UI_Options.MultiBarLeftHorizontal = true
-		end
-
-	elseif(multibar == "right")then
-		
-		if(wc3UI_Options.MultiBarRightHorizontal)then
-			wc3UI_Options.MultiBarRightHorizontal = false
-			ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO APPLY CHANGE")
-		else
-			wc3UI_Options.MultiBarRightHorizontal = true
-		end
-	end
-	
-	MultiBarAxis()
-end
-
-function CheckMultiBarAxis()
-	if(wc3UI_Options.MultiBarLeftHorizontal)then
-		WIIIUI_menuCheckMultibarLeftHorizontal:SetChecked(true)
-	else
-		WIIIUI_menuCheckMultibarLeftHorizontal:SetChecked(false)
-	end
-
-	if(wc3UI_Options.MultiBarRightHorizontal)then
-		WIIIUI_menuCheckMultibarRightHorizontal:SetChecked(true)
-	else
-		WIIIUI_menuCheckMultibarRightHorizontal:SetChecked(false)
-	end
-end
-
-function ChangeVPlus()
-
-	if(wc3UI_Options.VPlus == nil)then
-		wc3UI_Options.VPlus = false
-	else
-		
-		if(wc3UI_Options.VPlus)then
-			wc3UI_Options.VPlus = false
-		else
-			wc3UI_Options.VPlus = true
-			ChatFrame1:AddMessage("|cffff0000WIIIUI WARNING - PLEASE RELOAD UI TO UPDATE SPELLPOWER SCALING")
-		end
-
-	end
-end
-
-function CheckVPlus()	
-
-	if(wc3UI_Options.VPlus == nil)then
-		wc3UI_Options.VPlus = false
-	end
-
-	if(wc3UI_Options.VPlus)then
-		WIIIUI_menuCheckButtonVPlus:SetChecked(true)
-	else
-		WIIIUI_menuCheckButtonVPlus:SetChecked(false)
-	end
-end
-
-function ChangeRightBlackChatPart()
-
-	local number
-
-	editbox = _G['WIIIUI_Config_RightPartWidth']
-	number = tonumber(editbox:GetText())
-
-	wc3UI_Options.rightPartWidth  = number
-	WIIIUI_rightpartBackground:SetWidth(number)
-
-	if(wc3UI_Options.ultraWide)then
-		AlignUltraWide()
-	end
-
-end
-
-function CheckRightBlackChatPart()
-
-	local editbox = _G['WIIIUI_Config_RightPartWidth']
-	editbox:SetText( math.floor(tonumber(wc3UI_Options.rightPartWidth)) )
 end
