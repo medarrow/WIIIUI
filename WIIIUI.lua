@@ -2677,19 +2677,34 @@ local function AlignActionBars()
 	end
 end
 
-function AlignCastBar()
-	
-	local cBarPos
+local function PlaceCastBar()
 
-	cBarPos = wc3UI_Options.castbarAlignmentOption / 270
-	cBarPos = wc3UI_Options.uiScale * cBarPos
+	local cBarPos = (wc3UI_Options.castbarAlignmentOption or 190) / 270 * wc3UI_Options.uiScale
+
+	CastingBarFrame:ClearAllPoints()
 	CastingBarFrame:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, cBarPos)
-	CastingBarFrame:SetScript("OnShow", function(self)
-		
-		-- force position, possible fix against blizzard's own setpoint
-		this:ClearAllPoints()
-		this:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, cBarPos)
-	end)
+end
+
+function AlignCastBar()
+
+	-- Same problem as the stance bar (see AlignShapeshiftButtons): Blizzard's
+	-- UIParent_ManageFramePositions() moved the cast bar behind our action buttons
+	-- when a pet or bar update came in while it was shown.
+	if(UIPARENT_MANAGED_FRAME_POSITIONS)then
+		UIPARENT_MANAGED_FRAME_POSITIONS["CastingBarFrame"] = nil
+	end
+
+	PlaceCastBar()
+
+	-- In case another addon moved it since the last cast
+	if(not CastingBarFrame.WIIIUI_OnShowHooked)then
+		local origOnShow = CastingBarFrame:GetScript("OnShow")
+		CastingBarFrame:SetScript("OnShow", function()
+			if(origOnShow)then origOnShow() end
+			PlaceCastBar()
+		end)
+		CastingBarFrame.WIIIUI_OnShowHooked = true
+	end
 end
 
 function AlignActionBarUIGrid()
@@ -4566,6 +4581,11 @@ function InitiateSavedVariables()
 	
 	xpProgBarMax = wc3UI_Options.uiScale*0.6814
 
+	-- Repairs settings saved while the box was empty (see ChangeCastbarAlignment)
+	if wc3UI_Options.castbarAlignmentOption == nil then
+		wc3UI_Options.castbarAlignmentOption = 190
+	end
+
 	if wc3UI_Options.ultraWide == nil then
 		wc3UI_Options.ultraWide = false
 	end
@@ -4912,6 +4932,7 @@ function Wc3UI_OnLoad()
 			CheckHideGride()		-- Check what saved option we got on 'HideGride'
 			CheckChatTop()			-- Check what saved option we got on 'CheckChat'
 			CheckCastbarOption()	-- Check what saved option we got on 'CastbarAlignment'
+			AlignCastBar()
 			CheckHPThreshold()
 			CheckBuffPos()
 			CheckChatArrows()
@@ -5358,7 +5379,12 @@ function ChangeCastbarAlignment()
 	editbox = _G['WIIIUI_menuEditboxCastbarAlignment']
 	number = tonumber(editbox:GetText())
 
-	wc3UI_Options.castbarAlignmentOption = number
+	-- An empty box gives nil. Saving that broke the cast bar on every login after it.
+	if(number)then
+		wc3UI_Options.castbarAlignmentOption = number
+	else
+		CheckCastbarOption()
+	end
 	AlignCastBar()
 end
 

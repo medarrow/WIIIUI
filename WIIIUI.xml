@@ -813,11 +813,11 @@
                         ChangeCastbarAlignment()
                     </OnEnterPressed>
                     <OnMouseWheel>                       
-                        local number = this:GetText()
+                        local number = tonumber(this:GetText()) or 0
                         if(arg1 == 1)then
                             number = number + 1
                         else
-                            if(number == "0")then
+                            if(number == 0)then
                                 number = 0    
                             else
                                 number = number - 1
