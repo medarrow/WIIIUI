@@ -1,3 +1,97 @@
+# Warcraft III - UI
+
+Warcraft III's interface for WoW 1.12 (Turtle WoW, RavenCraft), in four themes: Human, Orc, Undead and Night Elf.
+
+This is medarrow's version of [WIIIUI by Fiur](https://github.com/Fiurs-Hearth/WIIIUI), with bug fixes and a new options window. Fiur's readme is [further down](#original-readme), with the guide to making your own theme.
+
+![The Night Elf theme](https://user-images.githubusercontent.com/97316608/149590975-f7f840c8-c469-4cee-89cb-270efd60a959.png)
+
+*The Night Elf theme, from Fiur's readme.*
+
+## What's different
+- **New options window**, with everything sorted into sections. Most changes show right away.
+- **Default player frame:** bring back Blizzard's player frame. WIIIUI keeps its own health and mana bars at the bottom.
+- **The stance bar no longer disappears** when your pet does something.
+- **The cast bar no longer drops behind the action buttons** in the middle of a cast.
+- **Emptying the cast bar box no longer breaks the cast bar.** Settings already broken this way are repaired.
+
+> The new options window and the default player frame have only been tested in a simulated client so far. If something looks wrong in game, please [open an issue](https://github.com/medarrow/WIIIUI/issues).
+
+## Install
+1. Download the `WIIIUI` zip from the [latest release](https://github.com/medarrow/WIIIUI/releases/latest).
+2. If you're updating, delete the old `WIIIUI` folder. Your settings are kept, but copy any custom themes out of `WIIIUI\art` first.
+3. Unzip it into `Interface\AddOns`, so you have `Interface\AddOns\WIIIUI\WIIIUI.toc`.
+4. Restart the game.
+
+If you use the green **Code** button instead, rename the folder from `WIIIUI-master` to `WIIIUI`.
+
+## Options
+Move your mouse to the bottom right corner of the screen and click the cogwheel. Drag the window to move it, and press Escape to close it.
+
+![The options window with the Night Elf theme](https://raw.githubusercontent.com/medarrow/WIIIUI/master/docs/options.jpg)
+
+The window's border matches your theme:
+
+![Four sections of the options, with the Human, Orc and Undead borders](https://raw.githubusercontent.com/medarrow/WIIIUI/master/docs/options-sections.jpg)
+
+*The pictures of the options are drawn outside the game from the addon's own code.*
+
+If a change needs a reload, a red note appears and the **Reload UI** button lights up. You can drag a slider, or type a number in its box and press Enter.
+
+**Look**
+- **Theme:** Human, Orc, Undead, Night Elf, or one of eight custom themes. The custom ones need their own art in `WIIIUI\art\custom1` to `custom8`.
+- **Rested XP:** blue, purple, hidden, or any color you pick
+
+**Layout**
+- **Position:** full width, centered, centered without the chat area, or centered without the chat area and bags
+- **UI scale**, **Chat area height** and **Chat background width**
+- **Zone name:** at the bottom or top of the minimap, or hidden
+
+**Portrait**
+- **Portrait size**, and sliders to move it
+- **Flash red below this % health**
+- **Stop the portrait's animation**
+- **Show health as %**, and the same for mana, rage and energy
+- **Default player frame**
+
+**Bars and buffs**
+- **Stance bar:** above the minimap, the portrait or the XP bar, at the bottom middle, or hidden
+- **Cast bar height**
+- **Hide the action bar grid**, **the micro buttons** or **the bags**
+- **Keep buffs at the top right:** turn this off to move them with MoveAnything
+- **Horizontal right bars** (beta): lays the right action bars out sideways. Put them in place with MoveAnything.
+
+**Stat icons**
+- What each of the three icons shows: main hand, off hand, ranged, ammo, spell power, healing or nothing
+- **Server is Vanilla+:** changes how spell power is worked out
+
+**Chat**
+- **Type above the chat** and **Hide the chat buttons**
+
+**Customize**
+- Turn on **Enable customizing**, then click **Edit the pieces** to move, resize or replace each part of the UI. Fiur's [custom theme guide](#custom-themes) explains how.
+
+## Good to know
+- If you moved the cast bar with MoveAnything, that position overrides **Cast bar height**. Reset it in MoveAnything to use the slider.
+- There are nine extra action slots: three next to the minimap and six in the inventory area. Set keys for them in the game's Key Bindings menu.
+- Scroll over the minimap to zoom, and over the chat to scroll it.
+
+## Raid frames
+[WIIIUI: Raid Frames](https://github.com/medarrow/WIIIUI_RaidFrames) adds party and raid frames that match your theme.
+
+![A 40-player raid with the Night Elf theme (mockup)](https://raw.githubusercontent.com/medarrow/WIIIUI_RaidFrames/main/docs/raid-40.jpg)
+
+## Credits
+WIIIUI is made by Fiur. To support the original author, see [Please support](#please-support) below. Warcraft and its art belong to Blizzard Entertainment.
+
+***
+
+# Original readme
+
+*Fiur's readme, unchanged. Its download link goes to the original version, and its pictures and steps for the options menu show the old one.*
+
+***
+
 Looking for a working version for WoW Forever?  
 Download one from here (not made by me):  
 [https://www.curseforge.com/wow/addons/warcraft-3-ui-forever-edition](https://www.curseforge.com/wow/addons/warcraft-3-ui-forever-edition)
@@ -119,7 +213,7 @@ inventorySlots, Hide: Checked
 
 ![Icons_information](https://user-images.githubusercontent.com/97316608/148687081-e8bdebd4-f714-498a-8e26-6feb9a802d23.png)
 
-* A configuration menu, accessible in the lower right corner by hovering your mouse in the corner, with its options sorted into sections
+* A configuration menu, accessible in the lower right corner by hovering your mouse in the corner
 
 #### Cog wheel
 ![cog_pos](https://user-images.githubusercontent.com/97316608/148687659-82e5ddfa-b4a4-412d-a739-0f3123ebffe6.png)

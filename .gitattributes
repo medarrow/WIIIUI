@@ -1,0 +1,5 @@
+*.jpg binary
+
+# Not part of the addon download
+docs export-ignore
+.gitattributes export-ignore
