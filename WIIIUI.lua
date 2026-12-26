@@ -1237,6 +1237,25 @@ function UpdateCustomThemeSettings()
 
 end
 
+-- Settings saved by the customize editor name the bar that the health and mana text sit on.
+-- That's Blizzard's bar, or WIIIUI's own while the default player frame is on.
+local function CurrentBarName(name)
+
+	local ownBars = {
+		PlayerFrameHealthBar = "WIIIUI_PlayerHealthBar",
+		PlayerFrameManaBar = "WIIIUI_PlayerManaBar"
+	}
+	for blizzardBar, ownBar in pairs(ownBars) do
+		if(name == blizzardBar or name == ownBar)then
+			if(_G[ownBar])then
+				return ownBar
+			end
+			return blizzardBar
+		end
+	end
+	return name
+end
+
 function ApplyCustomThemeOptions()
 
 	if(wc3UI_Options.EnableCustomize)then
@@ -1282,6 +1301,7 @@ function ApplyCustomThemeOptions()
 					local baseScale = wc3UI_Options.base_scale
 					local scale = wc3UI_Options.uiScale
 					local isHidden = v["Hide"]
+					local anchor = CurrentBarName(v['ParentPosOf'])
 
 					currentFrame:SetParent(v['ParentOf'])
 					currentFrame:SetAlpha(v['Transparency'])
@@ -1294,10 +1314,10 @@ function ApplyCustomThemeOptions()
 						currentFrame:Show()
 					end
 
-					if(v['ParentPosOf'] and v['RelativePoint'])then
-						currentFrame:SetPoint( v['Point'], v['ParentPosOf'], v['RelativePoint'], (v['PosX']/baseScale) * scale, (v['PosY']/baseScale) * scale)
-					elseif(v['ParentPosOf'])then
-						currentFrame:SetPoint(v['Point'], v['ParentPosOf'], (v['PosX']/baseScale) * scale, (v['PosY']/baseScale) * scale)
+					if(anchor and v['RelativePoint'])then
+						currentFrame:SetPoint( v['Point'], anchor, v['RelativePoint'], (v['PosX']/baseScale) * scale, (v['PosY']/baseScale) * scale)
+					elseif(anchor)then
+						currentFrame:SetPoint(v['Point'], anchor, (v['PosX']/baseScale) * scale, (v['PosY']/baseScale) * scale)
 					else
 						currentFrame:SetPoint(v['Point'], (v['PosX']/baseScale) * scale, (v['PosY']/baseScale) * scale)
 					end
