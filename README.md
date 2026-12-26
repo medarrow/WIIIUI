@@ -81,6 +81,11 @@ If a change needs a reload, a red note appears and the **Reload UI** button ligh
 
 ![A 40-player raid with the Night Elf theme (mockup)](https://raw.githubusercontent.com/medarrow/WIIIUI_RaidFrames/main/docs/raid-40.jpg)
 
+## Top bar
+[WIIIUI: Top Bar](https://github.com/medarrow/WIIIUI_TopBar) adds Warcraft III's top bar, with menu buttons, a day and night clock, and your gold, supplies, bag space and repairs. It matches your theme too.
+
+[![The top bar with the Night Elf theme (mockup)](https://raw.githubusercontent.com/medarrow/WIIIUI_TopBar/main/docs/preview.jpg)](https://github.com/medarrow/WIIIUI_TopBar)
+
 ## Credits
 WIIIUI is made by Fiur. To support the original author, see [Please support](#please-support) below. Warcraft and its art belong to Blizzard Entertainment.
 
