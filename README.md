@@ -10,12 +10,14 @@ This is medarrow's version of [WIIIUI by Fiur](https://github.com/Fiurs-Hearth/W
 
 ## What's different
 - **New options window**, with everything sorted into sections. Most changes show right away.
+- **Auto fit:** choose how the UI fills wide or narrow screens: Center, Scale or Extend.
 - **Default player frame:** bring back Blizzard's player frame. WIIIUI keeps its own health and mana bars at the bottom.
+- **A spot for the button bag:** MishiMinimapButtonBag's button gets its own ring next to the minimap.
 - **The stance bar no longer disappears** when your pet does something.
 - **The cast bar no longer drops behind the action buttons** in the middle of a cast.
 - **Emptying the cast bar box no longer breaks the cast bar.** Settings already broken this way are repaired.
 
-> The new options window and the default player frame have only been tested in a simulated client so far. If something looks wrong in game, please [open an issue](https://github.com/medarrow/WIIIUI/issues).
+> The new options window, the default player frame, Auto fit and the button bag spot have only been tested in a simulated client so far. If something looks wrong in game, please [open an issue](https://github.com/medarrow/WIIIUI/issues).
 
 ## Install
 1. Download the `WIIIUI` zip from the [latest release](https://github.com/medarrow/WIIIUI/releases/latest).
@@ -43,9 +45,14 @@ If a change needs a reload, a red note appears and the **Reload UI** button ligh
 - **Rested XP:** blue, purple, hidden, or any color you pick
 
 **Layout**
-- **Position:** full width, centered, centered without the chat area, or centered without the chat area and bags
+- **Auto fit:** how the UI fills screens that aren't 16:9
+  - **Center:** everything in the middle of the screen, at its normal size
+  - **Scale:** everything grows or shrinks to the screen's width
+  - **Extend** (how it starts): normal size, with a wider chat area on wide screens
+- **Show:** everything, no chat area, or no chat area and bags. The last two are always centered.
 - **UI scale**, **Chat area height** and **Chat background width**
 - **Zone name:** at the bottom or top of the minimap, or hidden
+- **Fit the button bag next to the minimap:** gives MishiMinimapButtonBag's button its own ring under the tracking icon. Only shown if you use that addon.
 
 **Portrait**
 - **Portrait size**, and sliders to move it

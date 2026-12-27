@@ -1,6 +1,6 @@
 ## Interface: 11200
 ## Title: Warcraft III - UI
-## Version: 1.1.1
+## Version: 1.2.0
 ## Notes: WIIIUI
 ## DefaultState: Enabled
 ## LoadOnDemand: 0

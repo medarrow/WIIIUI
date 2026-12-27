@@ -145,6 +145,11 @@ local function DropDown(title, id, choices, get, set)
 	return menu
 end
 
+-- The UI scale has another name while Scale changes it (see FitUIScale).
+local function Saved(key)
+	return key == "uiScale" and wc3UI_Options.pickedScale and "pickedScale" or key
+end
+
 -- A number: drag the slider or type it in the box. "zero" is what's saved for 0.
 local function Number(title, key, low, high, apply, zero)
 	zero = zero or 0
@@ -170,14 +175,14 @@ local function Number(title, key, low, high, apply, zero)
 
 	local updating
 	local function Update()
-		local value = math.floor(wc3UI_Options[key] - zero + 0.5)
+		local value = math.floor(wc3UI_Options[Saved(key)] - zero + 0.5)
 		updating = true
 		slider:SetValue(value)
 		updating = nil
 		box:SetText(value)
 	end
 	local function Set(value)
-		wc3UI_Options[key] = value + zero
+		wc3UI_Options[Saved(key)] = value + zero
 		Update()
 		apply()
 	end
@@ -238,26 +243,45 @@ local function BuildLook()
 	end)
 end
 
--- Three saved settings, of which only one matters at a time.
-local function LayoutInUse()
+local function PartsInUse()
 	if wc3UI_Options.centerSlim then return "slim" end
 	if wc3UI_Options.centerSlimNoInv then return "small" end
-	if wc3UI_Options.ultraWide then return "center" end
-	return "wide"
+	return "all"
 end
 
 local function BuildLayout()
-	local shown = LayoutInUse()
+	local shown = PartsInUse()
 	Section("Layout")
-	DropDown("Position", "Layout", {
-		{ "wide", "Full width" }, { "center", "Centered" },
-		{ "slim", "Centered, no chat area" }, { "small", "Centered, no chat or bags" },
-	}, LayoutInUse, function(key)
+	local fit = DropDown("Auto fit", "AutoFit", {
+		{ "center", "Center" }, { "scale", "Scale" }, { "extend", "Extend" },
+	}, FitMode, function(key)
 		wc3UI_Options.ultraWide = key == "center"
+		wc3UI_Options.autoFit = key
+		AlignSoon()
+	end)
+	at = at - 2
+	local note = Note("", 2)
+	local notes = {
+		center = "Keeps everything in the middle of the screen, at its normal size.",
+		scale = "Makes everything bigger or smaller to match the width of the screen.",
+		extend = "Keeps the normal size, and widens the chat area on wide screens.",
+	}
+	table.insert(updaters, function()
+		if PartsInUse() == "all" then
+			getglobal(fit:GetName() .. "Button"):Enable()
+			note:SetText(notes[FitMode()])
+		else
+			getglobal(fit:GetName() .. "Button"):Disable()
+			note:SetText("Without the chat area, the UI is always centered.")
+		end
+	end)
+	DropDown("Show", "Parts", {
+		{ "all", "Everything" }, { "slim", "No chat area" }, { "small", "No chat area or bags" },
+	}, PartsInUse, function(key)
 		wc3UI_Options.centerSlim = key == "slim"
 		wc3UI_Options.centerSlimNoInv = key == "small"
-		-- Centering and hiding parts can be done right away, but not undone.
-		if key ~= shown and key ~= "wide" and (shown == "wide" or shown == "center") then
+		-- Parts can be hidden right away, but not brought back.
+		if key ~= shown and shown == "all" then
 			shown = key
 			AlignSoon()
 		end
@@ -272,6 +296,9 @@ local function BuildLayout()
 			wc3UI_Options.ZoneTextPos = key
 			AlignZoneText()
 		end)
+	if MishiMinimapButtonBag then
+		Check("Fit the button bag next to the minimap", "fitButtonBag", FitButtonBag)
+	end
 end
 
 local function BuildPortrait()

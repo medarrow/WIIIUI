@@ -74,6 +74,46 @@ function CustomKeyBindings(number)
 	end
 end
 
+-- Auto fit: how the UI fills screens that aren't 16:9, the shape its art is made for.
+--   center: everything in the middle of the screen, at its normal size
+--   scale: everything grows or shrinks to the screen's width
+--   extend: the chat area reaches the right edge, with more of its border
+local ART_WIDTH = 768*16/9
+
+function FitMode()
+
+	if(wc3UI_Options.ultraWide or wc3UI_Options.centerSlim or wc3UI_Options.centerSlimNoInv)then
+		return "center"
+	elseif(wc3UI_Options.autoFit == "scale")then
+		return "scale"
+	end
+	return "extend"
+end
+
+-- The UI scale picked in the options. While Scale is on, uiScale is the size it's made.
+function SizeStep()
+	return wc3UI_Options.pickedScale or wc3UI_Options.uiScale
+end
+
+-- How much larger than normal Scale makes everything
+function FitRatio()
+	return wc3UI_Options.uiScale / SizeStep()
+end
+
+local fittedWidth
+local function FitUIScale()
+
+	local picked = SizeStep()
+	fittedWidth = UIParent:GetWidth()
+	if(FitMode() == "scale")then
+		wc3UI_Options.pickedScale = picked
+		wc3UI_Options.uiScale = picked * math.max(0.5, math.min(3, fittedWidth/ART_WIDTH))
+	else
+		wc3UI_Options.pickedScale = nil
+		wc3UI_Options.uiScale = picked
+	end
+end
+
 function SetTheme(selectedTheme)
 	wc3UI_Options.theme = selectedTheme
 	ChangeTheme()
@@ -1727,6 +1767,52 @@ function ModifyPlayerPortrait()
 	PortraitBackground:SetHeight(wc3UI_Options.uiScale*0.35 + 20)
 end
 
+-- MishiMinimapButtonBag's button gets its own ring next to the minimap, under the one for the
+-- tracking icon. The ring is a copy of that one, cut from the theme's minimap frame.
+local bagSpot, setPoint, setScale
+function FitButtonBag()
+
+	local button = _G['MinimapButtonBagButton']
+	local bag = MishiMinimapButtonBag
+	if(not button or not bag)then
+		return
+	end
+
+	if(wc3UI_Options.fitButtonBag)then
+		if(not bagSpot)then
+			bagSpot = WIIIUI_leftpart:CreateTexture(nil, "OVERLAY")
+			setPoint, setScale = button.SetPoint, button.SetScale
+		end
+		-- 46 of the picture's 512 pixels, with the ring in the middle
+		bagSpot:SetTexture("Interface\\Addons\\WIIIUI\\art\\"..wc3UI_Options.theme.."\\minimap_portrait\\minimap")
+		bagSpot:SetTexCoord(309/512, 355/512, 409/512, 455/512)
+		bagSpot:SetWidth(wc3UI_Options.uiScale*46/512)
+		bagSpot:SetHeight(wc3UI_Options.uiScale*46/512)
+		bagSpot:SetPoint("CENTER", minimapFrame, "CENTER", wc3UI_Options.uiScale*0.1484, wc3UI_Options.uiScale*-0.4277)
+		bagSpot:Show()
+
+		local function Place()
+			local scale = wc3UI_Options.uiScale*0.082/31
+			setScale(button, scale)
+			button:ClearAllPoints()
+			setPoint(button, "CENTER", bagSpot, "CENTER", -0.5, -0.5)
+		end
+		-- The bag places its button again when it's scaled, reset or rescanned
+		button.SetPoint = Place
+		button.SetScale = Place
+		button.fittedBy = "WIIIUI" -- lets the bag's tooltip say why it can't be dragged
+		button:RegisterForDrag()
+		Place()
+	elseif(button.fittedBy == "WIIIUI")then
+		bagSpot:Hide()
+		button.SetPoint = nil
+		button.SetScale = nil
+		button.fittedBy = nil
+		button:RegisterForDrag("LeftButton")
+		bag.SetScale(bag.GetDB().scale)
+	end
+end
+
 function AlignMinimap()
 
 	local extraAlign, zoomInPixels
@@ -1747,6 +1833,7 @@ function AlignMinimap()
 
 	MiniMapTrackingFrame:ClearAllPoints()
 	MiniMapTrackingFrame:SetPoint("CENTER", minimapFrame, "CENTER", wc3UI_Options.uiScale*0.14, wc3UI_Options.uiScale*-0.34)
+	FitButtonBag()
 
 	MinimapZoneTextButton:ClearAllPoints()
 	MinimapZoneTextButton:SetParent(Minimap)
@@ -1761,20 +1848,20 @@ function AlignMinimap()
 
 	extraAlign = 0
 	if(wc3UI_Options.theme == "human")then
-		if( wc3UI_Options.uiScale > 256 and wc3UI_Options.uiScale <= 263)then
+		if( SizeStep() > 256 and SizeStep() <= 263)then
 			extraAlign = 1
-		elseif( wc3UI_Options.uiScale > 243 and wc3UI_Options.uiScale <= 256)then
+		elseif( SizeStep() > 243 and SizeStep() <= 256)then
 			extraAlign = 2
-		elseif( wc3UI_Options.uiScale >= 240 and wc3UI_Options.uiScale <= 243)then
+		elseif( SizeStep() >= 240 and SizeStep() <= 243)then
 			extraAlign = 3
 		end
 		MiniMapMailFrame:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMRIGHT", 0, wc3UI_Options.uiScale*0.17037037 - extraAlign)
 	elseif(wc3UI_Options.theme == "orc")then
-		if( wc3UI_Options.uiScale > 256 and wc3UI_Options.uiScale <= 263)then
+		if( SizeStep() > 256 and SizeStep() <= 263)then
 			extraAlign = 1
-		elseif( wc3UI_Options.uiScale > 243 and wc3UI_Options.uiScale <= 256)then
+		elseif( SizeStep() > 243 and SizeStep() <= 256)then
 			extraAlign = 2
-		elseif( wc3UI_Options.uiScale >= 240 and wc3UI_Options.uiScale <= 243)then
+		elseif( SizeStep() >= 240 and SizeStep() <= 243)then
 			extraAlign = 3
 		end
 		MiniMapMailFrame:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMRIGHT", 0, wc3UI_Options.uiScale*0.17037037 - extraAlign)
@@ -1955,7 +2042,7 @@ function AlignHealthMana()
 
 	WIIIUI_HealthText:ClearAllPoints()
 	WIIIUI_HealthText:SetPoint("CENTER", healthBar, 0, 0)
-	WIIIUI_HealthText:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 10, "")
+	WIIIUI_HealthText:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 10*FitRatio(), "")
 	if(wc3UI_Options.HealthPercent)then
 		healthPercent = (UnitHealth("player")/UnitHealthMax("player"));
 		healthPercent = healthPercent * 100
@@ -1974,7 +2061,7 @@ function AlignHealthMana()
 
 	WIIIUI_PowerText:ClearAllPoints()
 	WIIIUI_PowerText:SetPoint("CENTER", manaBar, 0, 0)
-	WIIIUI_PowerText:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 9, "")
+	WIIIUI_PowerText:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 9*FitRatio(), "")
 	if(wc3UI_Options.PowerPercent)then
 		powerPercent = (UnitMana("player")/UnitManaMax("player"));
 		powerPercent = powerPercent * 100
@@ -2189,13 +2276,13 @@ function AlignXPBar()
 		xpProgBarRested:SetWidth( max( restedXpCalc, 1) )
 	end
 
-	xpCharName:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 16, "")
+	xpCharName:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 16*FitRatio(), "")
 	xpCharName:ClearAllPoints()
 	xpCharName:SetPoint("CENTER", xpBarMiddle, "CENTER", 0, wc3UI_Options.uiScale*0.080)
 	xpCharName:SetText(GetUnitName("player"))
 	xpCharName:SetHeight(100)
 
-	xpCurrLevel:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 12, "")
+	xpCurrLevel:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 12*FitRatio(), "")
 	xpCurrLevel:ClearAllPoints()
 	xpCurrLevel:SetPoint("CENTER", xpBarMiddle, "CENTER", 0, wc3UI_Options.uiScale*0.0)
 	xpCurrLevel:SetText("Level "..UnitLevel("player").." "..UnitClass("player"))
@@ -2275,8 +2362,8 @@ function AlignWeaponFrame(frameNumber)
 	weaponIcon:SetWidth( weaponFrameScaling )
 	weaponIcon:SetHeight(weaponFrameScaling )
 	weaponDamageText:SetText("|cffffd100Damage:|r")
-	weaponDamageText:SetWidth(100)
-	weaponDamageText:SetHeight(15)
+	weaponDamageText:SetWidth(100*FitRatio())
+	weaponDamageText:SetHeight(15*FitRatio())
 	weaponDamageText:SetJustifyH("LEFT")
 	weaponDamageText:SetJustifyV("TOP")
 	weaponDamageText:SetPoint("BOTTOMLEFT", weaponIconFrame, "TOPLEFT", wc3UI_Options.uiScale * 0.1294, wc3UI_Options.uiScale*-0.065)
@@ -2338,16 +2425,16 @@ function AlignWeaponFrame(frameNumber)
 		end
 	end
 
-	weaponNumbersText:SetWidth(100)
-	weaponNumbersText:SetHeight(30)
+	weaponNumbersText:SetWidth(100*FitRatio())
+	weaponNumbersText:SetHeight(30*FitRatio())
 	weaponNumbersText:SetJustifyH("LEFT")
 	weaponNumbersText:SetJustifyV("TOP")
-	if(wc3UI_Options.uiScale <= 250)then
+	if(SizeStep() <= 250)then
 		extraSpace = 1
 	else
 		extraSpace = 0
 	end
-	weaponNumbersText:SetPoint("BOTTOMLEFT", weaponIconFrame, "TOPLEFT", wc3UI_Options.uiScale * 0.1294, (wc3UI_Options.uiScale * -0.1667) - extraSpace + (wc3UI_Options.uiScale <= 210 and -3 or 0))
+	weaponNumbersText:SetPoint("BOTTOMLEFT", weaponIconFrame, "TOPLEFT", wc3UI_Options.uiScale * 0.1294, (wc3UI_Options.uiScale * -0.1667) - extraSpace + (SizeStep() <= 210 and -3 or 0))
 
 	weaponMainFrame:SetScript("OnEvent", function()
 
@@ -2412,8 +2499,8 @@ function AlignArmorFrame()
 	armorIcon:SetHeight(armorFrameScaling )
 
 	armorText:SetText("|cffffd100Armor:|r")
-	armorText:SetWidth(100)
-	armorText:SetHeight(15)
+	armorText:SetWidth(100*FitRatio())
+	armorText:SetHeight(15*FitRatio())
 	armorText:SetJustifyH("LEFT")
 	armorText:SetJustifyV("TOP")
 	armorText:SetPoint("BOTTOMLEFT", armorIconFrame, "TOPLEFT", wc3UI_Options.uiScale*0.14, wc3UI_Options.uiScale*-0.065)
@@ -2426,12 +2513,12 @@ function AlignArmorFrame()
 	dr = string.format("%.1f%%", dr * 100)
 
 	armorValue:SetText( dr )
-	armorValue:SetWidth(100)
-	armorValue:SetHeight(15)
+	armorValue:SetWidth(100*FitRatio())
+	armorValue:SetHeight(15*FitRatio())
 	armorValue:SetJustifyH("LEFT")
 	armorValue:SetJustifyV("TOP")
 	--armorValue:SetPoint("BOTTOMLEFT", armorIconFrame, "TOPLEFT", wc3UI_Options.uiScale*0.14, wc3UI_Options.uiScale * -0.1111111111111) 
-	armorValue:SetPoint("BOTTOMLEFT", armorIconFrame, "TOPLEFT", wc3UI_Options.uiScale*0.14, wc3UI_Options.uiScale * -0.1111111111111 + (wc3UI_Options.uiScale <= 210 and -3 or 0)) 
+	armorValue:SetPoint("BOTTOMLEFT", armorIconFrame, "TOPLEFT", wc3UI_Options.uiScale*0.14, wc3UI_Options.uiScale * -0.1111111111111 + (SizeStep() <= 210 and -3 or 0)) 
 	--armorValue:SetFont("Interface\\AddOns\\WIIIUI\\art\\other\\fonts\\blq55.TTF", 10, "")
 	
 	armorMainFrame:SetScript("OnEvent", function()
@@ -2524,7 +2611,7 @@ local function AlignActionBars()
 		-- Pixel perfect spacing
 		
 		if(number == 2)then
-			if(wc3UI_Options.uiScale <= 245)then
+			if(SizeStep() <= 245)then
 				-- Not needed.
 			else
 				if(wc3UI_Options.theme == "human")then
@@ -2544,18 +2631,18 @@ local function AlignActionBars()
 			extraSpacing = extraSpacing + 2
 
 		elseif(number == 7 )then
-			if(wc3UI_Options.uiScale == 260) then
+			if(SizeStep() == 260) then
 				--spacing = spacing - 1
 			end
 		elseif(number == 10 )then
 			extraSpacing = extraSpacing + 1
 		elseif(number == 12)then
-			if(wc3UI_Options.uiScale >= 240 and wc3UI_Options.uiScale <= 260 ) then
+			if(SizeStep() >= 240 and SizeStep() <= 260 ) then
 				extraSpacing = extraSpacing + 1
 				if(wc3UI_Options.theme == "human")then
 					--extraSpacing = extraSpacing - 2
 				end
-			elseif(wc3UI_Options.uiScale >= 260 and wc3UI_Options.uiScale <= 270 ) then
+			elseif(SizeStep() >= 260 and SizeStep() <= 270 ) then
 				
 			end
 		end
@@ -2767,18 +2854,18 @@ function AlignMiddleExtension()
 	end
 
 
-	if(wc3UI_Options.uiScale >= 260 )then
+	if(SizeStep() >= 260 )then
 		extension2:Show()
 		extension2:SetPoint("BOTTOMLEFT", extension1, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.17, 0)
 		extension3:SetPoint("BOTTOMLEFT", extension1, "BOTTOMRIGHT", wc3UI_Options.uiScale*0.15, wc3UI_Options.uiScale*0.013)
 
-	elseif( wc3UI_Options.uiScale < 260) then
+	elseif( SizeStep() < 260) then
 		extension2:Show()
 		extension2:SetPoint("BOTTOMLEFT", extension1, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.05, 0)
-		if(wc3UI_Options.uiScale >= 240)then
+		if(SizeStep() >= 240)then
 			extension2:SetPoint("BOTTOMLEFT", extension1, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.40, 0)
 			extension3:SetPoint("BOTTOMLEFT", extension2, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.50, wc3UI_Options.uiScale*0.013)
-		elseif(wc3UI_Options.uiScale >= 250) then
+		elseif(SizeStep() >= 250) then
 			extension3:SetPoint("BOTTOMLEFT", extension2, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.50, wc3UI_Options.uiScale*0.013)
 		else	
 			extension3:SetPoint("BOTTOMLEFT", extension2, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.55, wc3UI_Options.uiScale*0.013)
@@ -3104,13 +3191,13 @@ function AlignMicroButtons()
 	}
 
 	moveY = 0
-	if(wc3UI_Options.uiScale < 245)then
+	if(SizeStep() < 245)then
 		moveX = -3
-	elseif(wc3UI_Options.uiScale < 253)then
+	elseif(SizeStep() < 253)then
 		moveX = -4
-	elseif(wc3UI_Options.uiScale < 260)then
+	elseif(SizeStep() < 260)then
 		moveX = -6
-	elseif(wc3UI_Options.uiScale < 264)then
+	elseif(SizeStep() < 264)then
 		moveX = -8
 	else
 		moveX = -8
@@ -3465,7 +3552,7 @@ function AlignRightPart()
 
 	rightFrame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0)
 
-	if( wc3UI_Options.uiScale <= 250)then
+	if( SizeStep() <= 250)then
 		extraX = wc3UI_Options.uiScale * 0.3388
 	else
 		extraX = 0
@@ -3532,9 +3619,9 @@ function AlignRightPart()
 	WIIIUI_rightpartBackground:SetHeight(wc3UI_Options.uiScale * 0.5578 + wc3UI_Options.moveChatAreaUp)
 	WIIIUI_rightpartBackground:SetPoint("BOTTOMLEFT", rightPart_left,"BOTTOMRIGHT", 3, 0)
 
-	if(wc3UI_Options.uiScale >= 250 and wc3UI_Options.uiScale <= 259)then
+	if(SizeStep() >= 250 and SizeStep() <= 259)then
 		alignExtraHorizontal = -3
-	elseif(wc3UI_Options.uiScale > 259)then
+	elseif(SizeStep() > 259)then
 		alignExtraHorizontal = -6
 	else
 		alignExtraHorizontal = 0
@@ -3548,7 +3635,7 @@ function AlignRightPart()
 	bottomRightExtensionBottom_1:SetWidth(wc3UI_Options.uiScale/2)
 	bottomRightExtensionBottom_1:SetHeight(wc3UI_Options.uiScale/16)
 	bottomRightExtensionBottom_1:SetPoint("BOTTOMLEFT", rightPart_middle,"BOTTOMRIGHT", wc3UI_Options.uiScale*-0.03703, 0)
-	if(wc3UI_Options.uiScale >= 269)then
+	if(SizeStep() >= 269)then
 		--bottomRightExtensionTop_1:Hide()
 		if(wc3UI_Options.theme == "human")then
 			bottomRightExtensionTop_1:Hide()
@@ -3568,7 +3655,7 @@ function AlignRightPart()
 	bottomRightExtensionBottom_2:SetWidth(wc3UI_Options.uiScale/2)
 	bottomRightExtensionBottom_2:SetHeight(wc3UI_Options.uiScale/16)
 	bottomRightExtensionBottom_2:SetPoint("BOTTOMLEFT", bottomRightExtensionBottom_1,"BOTTOMLEFT", wc3UI_Options.uiScale * 0.2768, 0)
-	if(wc3UI_Options.uiScale >= 258)then
+	if(SizeStep() >= 258)then
 		bottomRightExtensionTop_2:Hide()
 		bottomRightExtensionBottom_2:Hide()
 	else
@@ -3586,12 +3673,12 @@ function AlignRightPart()
 	bottomRightExtensionBottom_3:SetPoint("BOTTOMLEFT", bottomRightExtensionBottom_2,"BOTTOMLEFT", wc3UI_Options.uiScale * 0.2768, 0)
 	bottomRightExtensionTop_3:Hide()
 	bottomRightExtensionBottom_3:Hide()
-	if(wc3UI_Options.uiScale >= 246) then
+	if(SizeStep() >= 246) then
 		
 		bottomRightExtensionTop_3:Hide()
 		bottomRightExtensionBottom_3:Hide()
 		
-	elseif(wc3UI_Options.uiScale <= 245)then
+	elseif(SizeStep() <= 245)then
 		bottomRightExtensionTop_3:Show()
 		bottomRightExtensionBottom_3:Show()
 	end
@@ -3617,43 +3704,43 @@ function AlignRightPart()
 		extension3:SetHeight(wc3UI_Options.uiScale/8)
 		extension3:SetPoint("BOTTOMLEFT", extension1, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.088888888 + 2, 2)
 
-		if(wc3UI_Options.uiScale == 270)then
+		if(SizeStep() == 270)then
 			offset = 0
-		elseif(wc3UI_Options.uiScale == 269)then
+		elseif(SizeStep() == 269)then
 			offset = 17
-		elseif(wc3UI_Options.uiScale == 268)then
+		elseif(SizeStep() == 268)then
 			offset = 23
-		elseif(wc3UI_Options.uiScale == 267)then
+		elseif(SizeStep() == 267)then
 			offset = 27
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 266)then
+		elseif(SizeStep() == 266)then
 			offset = 33
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 265)then
+		elseif(SizeStep() == 265)then
 			offset = 40
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 264)then
+		elseif(SizeStep() == 264)then
 			offset = 45
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 263)then
+		elseif(SizeStep() == 263)then
 			offset = 51
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 262)then
+		elseif(SizeStep() == 262)then
 			offset = 59
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 261)then
+		elseif(SizeStep() == 261)then
 			offset = 68
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale == 260)then
+		elseif(SizeStep() == 260)then
 			offset = 77
 			offset2 = wc3UI_Options.uiScale * 0.014981 - 2
-		elseif(wc3UI_Options.uiScale >= 257)then
+		elseif(SizeStep() >= 257)then
 			bottomRightExtensionTop_1:Show()
 			
 			shiftExtra = 261 - wc3UI_Options.uiScale
 			alignExtraHorizontal = 25
 			bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 - 0)
-		elseif(wc3UI_Options.uiScale <= 256)then
+		elseif(SizeStep() <= 256)then
 			bottomRightExtensionTop_1:Show()
 			
 			shiftExtra = 258 - wc3UI_Options.uiScale
@@ -3662,24 +3749,24 @@ function AlignRightPart()
 
 			alignExtraHorizontal = 40
 			bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 - (10 - (shiftExtra*2 + 5)))
-			if(wc3UI_Options.uiScale == 253)then
+			if(SizeStep() == 253)then
 				offset = 28
-			elseif(wc3UI_Options.uiScale >= 250 and wc3UI_Options.uiScale <= 252)then
+			elseif(SizeStep() >= 250 and SizeStep() <= 252)then
 				offset = 40
 				bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 35)
-			elseif(wc3UI_Options.uiScale <= 249)then
+			elseif(SizeStep() <= 249)then
 				offset = 53
 				alignExtraHorizontal = 53
-				if(wc3UI_Options.uiScale == 249)then
+				if(SizeStep() == 249)then
 					bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 35)
-				elseif(wc3UI_Options.uiScale >= 247 and wc3UI_Options.uiScale <= 248)then
+				elseif(SizeStep() >= 247 and SizeStep() <= 248)then
 
 					bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 45)
-				elseif(wc3UI_Options.uiScale == 246)then
+				elseif(SizeStep() == 246)then
 					offset = 65
 					alignExtraHorizontal = 60
 					bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 45)
-				elseif(wc3UI_Options.uiScale == 245)then
+				elseif(SizeStep() == 245)then
 					offset = 65
 					alignExtraHorizontal = 61
 					bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 52)
@@ -3691,10 +3778,10 @@ function AlignRightPart()
 					alignExtraHorizontal2 = 87
 					bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 0)
 					bottomRightExtensionTop_2:SetWidth(wc3UI_Options.uiScale/2 + 25)
-					if(wc3UI_Options.uiScale >= 242 and wc3UI_Options.uiScale <= 243)then
+					if(SizeStep() >= 242 and SizeStep() <= 243)then
 						bottomRightExtensionTop_2:SetWidth(wc3UI_Options.uiScale/2 + 38)
 
-					elseif(wc3UI_Options.uiScale <= 241)then
+					elseif(SizeStep() <= 241)then
 						alignExtraHorizontal = 23
 						bottomRightExtensionTop_1:SetWidth(wc3UI_Options.uiScale/2 + 25)
 						alignExtraHorizontal2 = 102
@@ -3711,12 +3798,12 @@ function AlignRightPart()
 		extension1:SetPoint("BOTTOMLEFT", portraitFrame, "BOTTOMRIGHT", wc3UI_Options.uiScale*-0.15 + offsetExtension1, wc3UI_Options.uiScale*0.45)
 
 		extension2:SetWidth(wc3UI_Options.uiScale + wc3UI_Options.uiScale*0.54166666)
-		if(wc3UI_Options.uiScale <= 255)then
+		if(SizeStep() <= 255)then
 			extension2:SetWidth(wc3UI_Options.uiScale + 145)
 		end
 
 		extension2Height = 1
-		if(wc3UI_Options.uiScale <= 269)then
+		if(SizeStep() <= 269)then
 			extension2Height = 1
 		end
 
@@ -3756,9 +3843,9 @@ function AlignRightPart()
 		extension3:SetParent("WIIIUI_leftpart")
 		extension3:SetDrawLayer("OVERLAY")
 
-		if(wc3UI_Options.uiScale >= 267)then
+		if(SizeStep() >= 267)then
 			Wc3_UI_right_lid:SetWidth(wc3UI_Options.uiScale*0.7890625)
-			if(wc3UI_Options.uiScale == 267)then
+			if(SizeStep() == 267)then
 				Wc3_UI_right_lid:SetWidth(wc3UI_Options.uiScale*0.7890625 + 3)
 			end
 			Wc3_UI_right_lid:SetTexCoord(0,0.7890625,0,1)
@@ -3770,13 +3857,13 @@ function AlignRightPart()
 		
 		extraHeight = wc3UI_Options.uiScale * 0.022222
 		makeSmaller = 0
-		if(wc3UI_Options.uiScale > 252 and wc3UI_Options.uiScale <= 260)then
+		if(SizeStep() > 252 and SizeStep() <= 260)then
 			makeSmaller = 1
-		elseif(wc3UI_Options.uiScale > 250 and wc3UI_Options.uiScale <= 252)then
+		elseif(SizeStep() > 250 and SizeStep() <= 252)then
 			makeSmaller = 2
-		elseif(wc3UI_Options.uiScale == 250)then
+		elseif(SizeStep() == 250)then
 			makeSmaller = 3
-		elseif(wc3UI_Options.uiScale <= 249	)then
+		elseif(SizeStep() <= 249	)then
 			makeSmaller = 4
 		end
 		bottomRight_Middle:SetWidth(270/8 + wc3UI_Options.uiScale*0.088888/8 - makeSmaller)
@@ -3808,12 +3895,12 @@ function AlignRightPart()
 		bottomRightExtensionTop_2:Hide()
 		bottomRightExtensionTop_3:Hide()
 
-		if(wc3UI_Options.uiScale <= 260)then
+		if(SizeStep() <= 260)then
 			bottomRightExtensionTop_1:Show()
 
-			if(wc3UI_Options.uiScale >= 250)then
+			if(SizeStep() >= 250)then
 				alignExtraHorizontal = 50
-			elseif(wc3UI_Options.uiScale >= 247 and wc3UI_Options.uiScale <= 249)then
+			elseif(SizeStep() >= 247 and SizeStep() <= 249)then
 				alignExtraHorizontal = 60
 			else
 				alignExtraHorizontal = 35
@@ -3829,6 +3916,20 @@ function AlignRightPart()
 end
 
 -- Re-align things on edit
+-- Fits the UI again when the screen's shape or the game's UI scale changes
+function WatchScreenSize()
+
+	local screen = CreateFrame("Frame", nil, UIParent)
+	screen:SetAllPoints(UIParent)
+	local function Check()
+		if(math.abs(UIParent:GetWidth() - fittedWidth) > 1)then
+			AlignUI()
+		end
+	end
+	screen:SetScript("OnSizeChanged", Check)
+	Check()
+end
+
 function AlignUI()
 
 	local elapsedTime
@@ -3839,16 +3940,14 @@ function AlignUI()
 		if(elapsedTime > 0) then
 			
 			-- Frame pos and size
+			FitUIScale()
 			AlignBuffFrame()		-- Buff position
 			
 			AlignMinimap()			-- Bottom left UI, Minimap ½portrait
 			AlignPortrait()			-- Bottom left UI, ½portrait info area
 			AlignZoneText()
 
-			AlignMiddleExtension()	-- Middle UI, extension of grid area
-			AlignActionBarUIGrid()	-- Middle UI, Grid area
-			
-			AlignRightPart()		-- Right UI, The right part of the UI
+			AlignFrameArt()			-- Middle and right UI, the border and the grid
 			AlignInventorySlots()	-- Align main inventory frame
 
 			leftFrame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", minimapFrame:GetWidth()/2 - 1, 0) -- UI is aligned based off this (mostly).
@@ -3880,13 +3979,17 @@ function AlignUI()
 			AlignActionBars()
 			CombatTextPortrait()
 
-			if(wc3UI_Options.ultraWide or wc3UI_Options.centerSlim or wc3UI_Options.centerSlimNoInv)then
+			if(FitMode() == "center")then
 				if(wc3UI_Options.theme == "nightelf" and WIIIUI_leftpart.night_elf_tree)then
 					WIIIUI_leftpart.night_elf_tree:SetWidth(wc3UI_Options.uiScale*0.9846153)
 					WIIIUI_leftpart.night_elf_tree:SetHeight(wc3UI_Options.uiScale*1.03461538)
 				end
 				AlignUltraWide()
+			elseif(wasCentered)then
+				-- Back to the left edge
+				minimapFrame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", -0.5, 0)
 			end
+			FitText()
 		
 			dummyFrame:SetScript("OnUpdate", nil)
 		end
@@ -4568,7 +4671,6 @@ function InitiateSavedVariables()
 		wc3UI_Options.StopAnimation = false
 		wc3UI_Options.theme = "orc"
 	end
-	xpProgBarMax = wc3UI_Options.uiScale*0.6814
 
 	-- Older versions saved nothing when one of the menu's boxes was emptied
 	local usual = { castbarAlignmentOption = 190, hpWarning = 25, PortraitAlignmentX = 100, PortraitAlignmentY = 100 }
@@ -4594,6 +4696,12 @@ function InitiateSavedVariables()
 		wc3UI_Options.centerSlimNoInv = false
 	end
 
+	if wc3UI_Options.fitButtonBag == nil then
+		wc3UI_Options.fitButtonBag = true
+	end
+
+	FitUIScale()
+	xpProgBarMax = wc3UI_Options.uiScale*0.6814
 
 end
 
@@ -4671,7 +4779,121 @@ function InitiateMiniMap()
 	MinimapBackdrop:Hide()
 end
 
+-- The border and the grid are laid out at the size picked, then scaled as a whole, so that
+-- their fixed offsets grow along.
+function AlignFrameArt()
+
+	local ratio = FitRatio()
+	local fitted = wc3UI_Options.uiScale
+
+	wc3UI_Options.uiScale = SizeStep()
+	AlignMiddleExtension()	-- Middle UI, extension of grid area
+	AlignActionBarUIGrid()	-- Middle UI, Grid area (does not align actionbar, only the GUI)
+	AlignRightPart()		-- Right UI, The right part of the UI
+	wc3UI_Options.uiScale = fitted
+
+	if(ratio ~= 1)then
+		local art = {
+			extension1, extension2, extension3, extensionBackground,
+			actionSlotGridMain, actionSlotGrid_1, actionSlotGrid_2, actionSlotGrid_3, actionSlotGrid_4,
+			rightPart_left, rightPart_middle, WIIIUI_rightpartBackground, Wc3_UI_right_lid,
+			bottomRight_Top, bottomRight_Middle, bottomRight_Bottom,
+			bottomRightExtensionTop_1, bottomRightExtensionTop_2, bottomRightExtensionTop_3,
+			bottomRightExtensionBottom_1, bottomRightExtensionBottom_2, bottomRightExtensionBottom_3
+		}
+		for i, piece in ipairs(art) do
+			piece:SetWidth(piece:GetWidth() * ratio)
+			piece:SetHeight(piece:GetHeight() * ratio)
+			for number = 1, 4 do
+				local point, relativeTo, relativePoint, x, y = piece:GetPoint(number)
+				if(not point)then
+					break
+				end
+				-- The other points are from the XML file, and stay as they are
+				if((point == "BOTTOMLEFT" or point == "BOTTOMRIGHT") and piece ~= actionSlotGrid_1)then
+					piece:SetPoint(point, relativeTo, relativePoint, x * ratio, y * ratio)
+				end
+			end
+		end
+	end
+	ExtendArt()
+end
+
+-- Repeats the chat area's border where a wide screen or a wide chat area leaves a gap in it
+local extraTop, extraBottom = {}, {}
+function ExtendArt()
+
+	local uiScale = wc3UI_Options.uiScale
+	local gap = 0
+	local pieces = 0
+
+	WIIIUI_rightpartBackground:SetWidth(wc3UI_Options.rightPartWidth * FitRatio())
+	if(FitMode() == "extend")then
+		gap = math.max(0, UIParent:GetWidth() - ART_WIDTH)
+		WIIIUI_rightpartBackground:SetWidth(wc3UI_Options.rightPartWidth + gap)
+	elseif(wc3UI_Options.ultraWide and not wc3UI_Options.centerSlim and not wc3UI_Options.centerSlimNoInv)then
+		-- Centered, the chat area ends where its background does
+		gap = WIIIUI_rightpartBackground:GetRight() - minimapFrame:GetLeft() - ART_WIDTH
+	end
+	-- The customize editor can hide the border
+	if(gap > 1 and Wc3_UI_bottom_right_top:IsShown())then
+		pieces = math.ceil(gap / (uiScale*0.26))
+	end
+
+	for i = 1, math.max(pieces, table.getn(extraTop)) do
+		if(i > pieces)then
+			extraTop[i]:Hide()
+			extraBottom[i]:Hide()
+		else
+			if(not extraTop[i])then
+				extraTop[i] = WIIIUI_rightpart:CreateTexture(nil, "ARTWORK")
+				extraBottom[i] = WIIIUI_rightpart:CreateTexture(nil, "ARTWORK")
+			end
+			local folder = "Interface\\Addons\\WIIIUI\\art\\"..wc3UI_Options.theme.."\\bottom right\\"
+			-- From where the border's last piece would be on a 16:9 screen to where it is now
+			local x = ART_WIDTH - uiScale*0.7259 + (i - 1)*gap/pieces
+			local y = uiScale*0.5206 + wc3UI_Options.moveChatAreaUp - 1
+			if(wc3UI_Options.theme == "undead")then
+				y = y + 1
+			end
+
+			extraTop[i]:SetTexture(folder.."BottomRightFillerTop")
+			extraTop[i]:SetWidth(uiScale/2)
+			extraTop[i]:SetHeight(uiScale/4)
+			extraTop[i]:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMLEFT", x, y)
+			extraTop[i]:Show()
+
+			extraBottom[i]:SetTexture(folder.."BottomRightFillerBottom")
+			extraBottom[i]:SetWidth(uiScale/2)
+			extraBottom[i]:SetHeight(uiScale/16)
+			extraBottom[i]:SetPoint("BOTTOMLEFT", minimapFrame, "BOTTOMLEFT", x, -1)
+			extraBottom[i]:Show()
+		end
+	end
+end
+
+-- Text has a fixed size, so it has to be told about Scale
+local textSizes = {}
+function FitText()
+
+	local names = { "WIIIUI_armorText", "WIIIUI_armorValues" }
+	for i = 1, 3 do
+		table.insert(names, "WIIIUI_weaponDamage_"..i)
+		table.insert(names, "WIIIUI_weaponNumbers_"..i)
+	end
+	for i, name in ipairs(names) do
+		local font, size, flags = _G[name]:GetFont()
+		if(font)then
+			textSizes[name] = textSizes[name] or size
+			_G[name]:SetFont(font, textSizes[name] * FitRatio(), flags)
+		end
+	end
+end
+
+local wasCentered
 function AlignUltraWide()
+
+	wasCentered = true
 
 	if(rightPart_middle.centerSlimDone or rightPart_middle.centerSlimNoInvDone)then
 		return
@@ -4796,10 +5018,10 @@ function AlignUltraWide()
 			local inv_width = rightPart_middle:GetWidth()
 			local offset_slot = inv_width*0.3714285714
 			local slot_size = inv_width*0.28571428 + (
-				(wc3UI_Options.theme == "undead" and wc3UI_Options.uiScale >= 245 and wc3UI_Options.uiScale <= 250 and -wc3UI_Options.uiScale*(0.3/110))
-				or (wc3UI_Options.theme == "undead" and wc3UI_Options.uiScale < 245 and -wc3UI_Options.uiScale*(0.5/110))
-				or (wc3UI_Options.theme == "nightelf" and wc3UI_Options.uiScale < 243 and -wc3UI_Options.uiScale*(4/127))
-				or (wc3UI_Options.theme == "nightelf" and wc3UI_Options.uiScale < 250 and -wc3UI_Options.uiScale*(3.5/127))
+				(wc3UI_Options.theme == "undead" and SizeStep() >= 245 and SizeStep() <= 250 and -wc3UI_Options.uiScale*(0.3/110))
+				or (wc3UI_Options.theme == "undead" and SizeStep() < 245 and -wc3UI_Options.uiScale*(0.5/110))
+				or (wc3UI_Options.theme == "nightelf" and SizeStep() < 243 and -wc3UI_Options.uiScale*(4/127))
+				or (wc3UI_Options.theme == "nightelf" and SizeStep() < 250 and -wc3UI_Options.uiScale*(3.5/127))
 				or (wc3UI_Options.theme == "nightelf" and -wc3UI_Options.uiScale*(3/127))
 				or 0
 			)
@@ -4814,7 +5036,7 @@ function AlignUltraWide()
 				or 0 
 			)
 			local extra_offset_nightelf_x = (
-				( wc3UI_Options.theme == "nightelf" and wc3UI_Options.uiScale < 250 and wc3UI_Options.uiScale*(2/260) )
+				( wc3UI_Options.theme == "nightelf" and SizeStep() < 250 and wc3UI_Options.uiScale*(2/260) )
 				or wc3UI_Options.theme == "nightelf" and wc3UI_Options.uiScale*(1/260)
 				or 0
 			)
@@ -4827,7 +5049,7 @@ function AlignUltraWide()
 				WIIIUI_inventorySlots, 
 				"CENTER", 
 				--column* (wc3UI_Options.uiScale*0.156)- (1-column) + (wc3UI_Options.theme == "undead" and 1/inventoryActionSlot:GetWidth() or 0),  
-				(column* (offset_slot)) - (1-column) + (extra_offset_x * column) + extra_offset_nightelf_x - (column == 1 and wc3UI_Options.theme == "nightelf" and wc3UI_Options.uiScale < 250 and wc3UI_Options.uiScale*(1/260) or 0),
+				(column* (offset_slot)) - (1-column) + (extra_offset_x * column) + extra_offset_nightelf_x - (column == 1 and wc3UI_Options.theme == "nightelf" and SizeStep() < 250 and wc3UI_Options.uiScale*(1/260) or 0),
 				row*(wc3UI_Options.uiScale*0.148076) - extra_offset_y - (row == 2 and wc3UI_Options.theme == "undead" and -wc3UI_Options.uiScale*(1/250) or 0 )
 			)
 
@@ -4885,9 +5107,7 @@ function Wc3UI_OnLoad()
 				AlignMinimap()			-- Bottom left UI, Minimap ½portrait
 				AlignPortrait()			-- Bottom left UI, ½portrait info area
 
-				AlignMiddleExtension()	-- Middle UI, extension of grid area
-				AlignActionBarUIGrid()	-- Middle UI, Grid area (does not align actionbar, only the GUI)
-				AlignRightPart()		-- Right UI, The right part of the UI
+				AlignFrameArt()
 				AlignInventorySlots()	-- Align main inventory frame
 				
 				leftFrame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", minimapFrame:GetWidth()/2 - 1, 0) -- UI is aligned based off this (mostly).
@@ -4978,12 +5198,14 @@ function Wc3UI_OnLoad()
 							WIIIUI_HealthText:SetWidth(WIIIUI_xpHoverFrame:GetWidth()) -- dirty fix
 							WIIIUI_PowerText:SetWidth(WIIIUI_xpHoverFrame:GetWidth()) -- dirty fix
 
-							WIIIUI_rightpartBackground:SetWidth(wc3UI_Options.rightPartWidth)
-							if(wc3UI_Options.ultraWide or wc3UI_Options.centerSlim or wc3UI_Options.centerSlimNoInv)then
+							ExtendArt()
+							if(FitMode() == "center")then
 								AlignUltraWide()
 							end
+							FitText()
 
 							dummyFrame:SetScript("OnUpdate", nil)
+							WatchScreenSize()
 						end
 					end)
 
